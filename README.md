@@ -40,6 +40,8 @@ Di telefon: butang sentuh muncul automatik.
 - **Sistem XP & level** — buka menu baru.
 - **Reputasi** — turun bila pelanggan beredar, naik bila dilayan.
 - **Kesukaran meningkat** — malam makin sibuk, kesabaran makin pendek.
+- **Kejadian malam** — Hujan Rezeki (pelanggan −25%, harga +15%), Hujung Minggu
+  (pelanggan +35%), Pesta Kampung (pelanggan +15%, harga +10%).
 - **PWA** — boleh dipasang di telefon, cache offline.
 - **Bunyi** — Web Audio (hum malam, blip masak, blip jualan).
 
