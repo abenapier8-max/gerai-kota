@@ -82,6 +82,7 @@ export class StallGame {
         this.queue.splice(i, 1);
         this.lostTonight++;
         this.rep = Math.max(0, this.rep - 6);
+        this.floaters.push({ x: c.x, y: c.y - 30, text: `${c.name} beredar!`, col: '#ff6b6b', t: 0, life: 1.4 });
         this.log('leave', `${c.name} beredar — tak sempat dilayan`);
       }
     }

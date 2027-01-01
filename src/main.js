@@ -47,31 +47,65 @@ addEventListener('beforeunload', save);
 // ---------- audio ----------
 const audio = {
   ctx: null,
+  hum: null,
+  humGain: null,
   start() {
     if (this.ctx) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.25;
+      this.master.gain.value = 0.3;
       this.master.connect(this.ctx.destination);
-      // hum malam
+      // hum malam + gema pasar
       const o = this.ctx.createOscillator();
-      o.type = 'sine'; o.frequency.value = 55;
-      const g = this.ctx.createGain(); g.gain.value = 0.02;
-      o.connect(g); g.connect(this.master); o.start();
+      o.type = 'sine'; o.frequency.value = 52;
+      const o2 = this.ctx.createOscillator();
+      o2.type = 'triangle'; o2.frequency.value = 104;
+      const g = this.ctx.createGain(); g.gain.value = 0.03;
+      const g2 = this.ctx.createGain(); g2.gain.value = 0.012;
+      o.connect(g); o2.connect(g2);
+      g.connect(this.master); g2.connect(this.master);
+      o.start(); o2.start();
+      this.hum = o; this.humGain = g;
     } catch (e) { /* ignore */ }
   },
-  blip(f = 880, d = 0.12, type = 'sine', v = 0.12) {
+  blip(f = 880, d = 0.12, type = 'sine', v = 0.12, slide = 0) {
     if (!this.ctx) return;
     const n = this.ctx.currentTime;
-    const o = this.ctx.createOscillator(); o.type = type; o.frequency.value = f;
+    const o = this.ctx.createOscillator(); o.type = type;
+    o.frequency.setValueAtTime(f, n);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), n + d);
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(0.001, n);
-    g.gain.exponentialRampToValueAtTime(v, n + 0.01);
+    g.gain.exponentialRampToValueAtTime(v, n + 0.012);
     g.gain.exponentialRampToValueAtTime(0.001, n + d);
     o.connect(g); g.connect(this.master);
     o.start(n); o.stop(n + d + 0.02);
+  },
+  // bunyi koin (duit masuk)
+  coin() {
+    if (!this.ctx) return;
+    this.blip(988, 0.09, 'square', 0.1);
+    setTimeout(() => this.blip(1319, 0.16, 'square', 0.09), 70);
+  },
+  // bunyi gerobak / sizzle masa masak
+  sizzle(dur) {
+    if (!this.ctx) return;
+    const n = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    o.type = 'sawtooth'; o.frequency.value = 90;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.001, n);
+    g.gain.exponentialRampToValueAtTime(0.03, n + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, n + Math.min(dur, 2));
+    o.connect(g); g.connect(this.master);
+    o.start(n); o.stop(n + dur);
+  },
+  // bunyi pelanggan beredar (sedih)
+  fail() {
+    if (!this.ctx) return;
+    this.blip(392, 0.25, 'triangle', 0.1, -160);
   },
 };
 
@@ -174,7 +208,7 @@ function tryCook(i) {
   const it = ITEMS[i];
   if (!it) return;
   const r = sim.startCook(it);
-  if (r.ok) audio.blip(520, 0.1, 'triangle', 0.1);
+  if (r.ok) { audio.blip(520, 0.1, 'triangle', 0.1); audio.sizzle(r.total); }
   else if (r.why === 'locked') toast('Item ini perlu Lv ' + it.lvl);
   else if (r.why === 'busy') toast('Dapur sedang digunakan');
 }
@@ -185,7 +219,8 @@ function serve() {
   if (r.ok) {
     toast(`${r.name} bayar ${money(r.pay)}`);
     servedFlash = 0.5;
-    audio.blip(1040, 0.15, 'triangle', 0.14);
+    audio.coin();
+    if (r.combo >= 3 && r.combo % 3 === 0) audio.blip(1568, 0.3, 'square', 0.1);
   } else if (r.why === 'nocook') {
     toast(`Perlu ${r.item.name} — belum masak`);
     audio.blip(220, 0.15, 'square', 0.1);
@@ -286,6 +321,12 @@ function frame(now) {
       $('hud').classList.remove('show');
       $('end').classList.remove('hidden');
       $('endsummary').innerHTML = `Malam ${sim.day} tamat<br>Pendapatan: <b>${money(sim.earnedTonight)}</b><br>Pelanggan dilayan: <b>${sim.ordersDone}</b><br>Pelanggan beredar: <b>${sim.lostTonight}</b><br>Wang semasa: <b>${money(sim.money)}</b>`;
+    }
+
+    // bunyi pelanggan beredar
+    if (sim._lostFlag !== sim.lostTonight) {
+      if (sim._lostFlag !== undefined) audio.fail();
+      sim._lostFlag = sim.lostTonight;
     }
 
     // HUD: kombo
