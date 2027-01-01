@@ -1,5 +1,5 @@
 // Simulasi pasar malam — logik tanpa DOM
-import { ITEMS, UPGRADES, NAMES, cfg, priceOf, cookTime, upgCost } from './data.js';
+import { ITEMS, UPGRADES, NAMES, NIGHT_EVENTS, cfg, priceOf, cookTime, upgCost } from './data.js';
 
 export class StallGame {
   constructor() {
@@ -30,11 +30,12 @@ export class StallGame {
     this.player.target = null;
     this.combo = 0;
     this.lastServe = -99;
+    this.event = NIGHT_EVENTS[0];
   }
 
   queueCap() { return cfg.queueCapBase + this.up.ruang * 2; }
   patience() { return cfg.patienceBase * (1 - 0.03 * (this.day - 1)); }
-  price(item) { return priceOf(item, this.up.balang); }
+  price(item) { return Math.round(priceOf(item, this.up.balang) * this.event.price * 10) / 10; }
 
   unlocked(item) { return this.level >= item.lvl; }
 
@@ -64,11 +65,10 @@ export class StallGame {
     for (const c of this.queue) {
       if (c.enter > 0) c.enter = Math.max(0, c.enter - dt);
     }
-    this.player.moving = false;
 
     // spawn
     this.spawnTimer -= dt;
-    const spawnEvery = Math.max(1.4, 4.2 - 0.25 * (this.day - 1)) / (1 + 0.18 * this.up.papan);
+    const spawnEvery = Math.max(1.4, 4.2 - 0.25 * (this.day - 1)) / ((1 + 0.18 * this.up.papan) * this.event.spawn);
     if (this.spawnTimer <= 0 && this.queue.length < this.queueCap()) {
       this.spawnCustomer();
       this.spawnTimer = spawnEvery;
@@ -192,6 +192,9 @@ export class StallGame {
     this.cooking = null;
     this.spawnTimer = 2;
     this.rep = Math.min(100, this.rep + 4);
+    // pilih kejadian malam (tak berulang sama)
+    const pool = NIGHT_EVENTS.filter(e => e.id !== this.event.id);
+    this.event = pool[Math.floor(Math.random() * pool.length)];
     this.running = true;
   }
 }

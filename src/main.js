@@ -256,6 +256,7 @@ function nextNight() {
   $('hud').classList.add('show');
   renderItems();
   renderQueue();
+  toast(`${sim.event.name} — ${sim.event.desc}`, 3200);
 }
 
 // ---------- resize ----------
@@ -283,6 +284,8 @@ function frame(now) {
     const mv = moveInput();
     const sp = 260;
     const len = Math.hypot(mv.x, mv.y) || 1;
+    const moving = Math.abs(mv.x) + Math.abs(mv.y) > 0;
+    sim.player.moving = moving;
     let nx = sim.player.x + (mv.x / len) * sp * dt;
     let ny = sim.player.y + (mv.y / len) * sp * dt;
     // had kawasan gerai
@@ -320,7 +323,7 @@ function frame(now) {
       state = 'end';
       $('hud').classList.remove('show');
       $('end').classList.remove('hidden');
-      $('endsummary').innerHTML = `Malam ${sim.day} tamat<br>Pendapatan: <b>${money(sim.earnedTonight)}</b><br>Pelanggan dilayan: <b>${sim.ordersDone}</b><br>Pelanggan beredar: <b>${sim.lostTonight}</b><br>Wang semasa: <b>${money(sim.money)}</b>`;
+      $('endsummary').innerHTML = `Malam ${sim.day} tamat<br>Pendapatan: <b>${money(sim.earnedTonight)}</b><br>Pelanggan dilayan: <b>${sim.ordersDone}</b><br>Pelanggan beredar: <b>${sim.lostTonight}</b><br>Wang semasa: <b>${money(sim.money)}</b><br><span style="color:var(--dim);font-size:13px">Malam seterusnya: ${sim.event.name} — ${sim.event.desc}</span>`;
     }
 
     // bunyi pelanggan beredar

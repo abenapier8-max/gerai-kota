@@ -14,6 +14,13 @@ export const UPGRADES = [
   { id: 'balang', name: 'Balang & Pinggan', desc: 'Harga naik 8%', base: 90, max: 5, step: 1.5 },
 ];
 
+export const NIGHT_EVENTS = [
+  { id: 'normal', name: 'Malam Biasa', desc: 'Tiada kejadian istimewa', spawn: 1.0, price: 1.0 },
+  { id: 'hujan', name: 'Hujan Rezeki', desc: 'Pelanggan kurang 25%, tapi harga +15%', spawn: 0.75, price: 1.15 },
+  { id: 'cuti', name: 'Hujung Minggu', desc: 'Pelanggan +35%', spawn: 1.35, price: 1.0 },
+  { id: 'pesta', name: 'Pesta Kampung', desc: 'Pelanggan +15%, harga +10%', spawn: 1.15, price: 1.10 },
+];
+
 export const NAMES = ['Ali', 'Siti', 'Ahmad', 'Mei Ling', 'Raj', 'Farid', 'Nurul', 'Kumar', 'Aisyah', 'Hafiz', 'Jia Wei', 'Zainab', 'Daniel', 'Priya', 'Amir', 'Sofia'];
 
 export const cfg = {
