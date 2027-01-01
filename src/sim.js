@@ -25,6 +25,11 @@ export class StallGame {
     this.spawnTimer = 3;
     this.events = [];             // {t, type, text}
     this.nightIncome = [];
+    this.floaters = [];           // teks terapung {x,y,text,col,t,life}
+    this.player.moving = false;
+    this.player.target = null;
+    this.combo = 0;
+    this.lastServe = -99;
   }
 
   queueCap() { return cfg.queueCapBase + this.up.ruang * 2; }
@@ -39,16 +44,27 @@ export class StallGame {
   spawnCustomer() {
     const pool = ITEMS.filter(i => this.unlocked(i));
     const item = pool[Math.floor(Math.random() * pool.length)];
+    const q = this.queue.length;
+    const x = cfg.slot0.x + ((q % 2) * 12 - 6);
+    const y = cfg.slot0.y + q * cfg.slot0.dy;
     this.queue.push({
       name: NAMES[Math.floor(Math.random() * NAMES.length)],
       item, patience: this.patience(), maxPatience: this.patience(),
-      y: 0, x: 0, bob: Math.random() * 6,
+      y, x, bx: x, by: y, x0: x + (Math.random() < 0.5 ? -260 : 260), y0: y + 220,
+      enter: 1.0, bob: Math.random() * 6,
     });
   }
 
   update(dt) {
     if (!this.running || this.over) return;
     this.time += dt;
+    this.player.moving = false;
+
+    // pelanggan berjalan masuk dari tepi
+    for (const c of this.queue) {
+      if (c.enter > 0) c.enter = Math.max(0, c.enter - dt);
+    }
+    this.player.moving = false;
 
     // spawn
     this.spawnTimer -= dt;
@@ -70,12 +86,21 @@ export class StallGame {
       }
     }
 
-    // layout queue
+    // pelanggan: sasaran kedudukan ikut indeks, gerak lembut ke situ
     this.queue.forEach((c, i) => {
       c.x = cfg.slot0.x + ((i % 2) * 12 - 6);
       c.y = cfg.slot0.y + i * cfg.slot0.dy;
+      const k = Math.min(1, dt * 6);
+      c.bx += (c.x - c.bx) * k;
+      c.by += (c.y - c.by) * k;
       c.bob += dt * 6;
     });
+    // teks terapung
+    for (let i = this.floaters.length - 1; i >= 0; i--) {
+      const f = this.floaters[i];
+      f.t += dt;
+      if (f.t > f.life) this.floaters.splice(i, 1);
+    }
 
     // cooking
     if (this.cooking) {
@@ -128,7 +153,18 @@ export class StallGame {
     this.xp += 12;
     while (this.xp >= 100) { this.xp -= 100; this.level++; this.log('level', `Naik Lv ${this.level}`); }
     this.queue.shift();
-    return { ok: true, pay, item: c.item, name: c.name };
+    this.floaters.push({ x: c.x, y: c.y - 20, text: '+' + money(pay), col: '#7dffb0', t: 0, life: 1.1 });
+    // kombo: 3 hidangan dalam 8 saat -> bonus
+    if (this.time - this.lastServe < 8) this.combo++; else this.combo = 1;
+    this.lastServe = this.time;
+    if (this.combo >= 3 && this.combo % 3 === 0) {
+      const bonus = 2;
+      this.money += bonus;
+      this.earnedTonight += bonus;
+      this.floaters.push({ x: this.player.x, y: this.player.y - 60, text: `KOMBO ×${this.combo} +RM${bonus}`, col: '#ffd35c', t: 0, life: 1.6 });
+      this.log('combo', `Kombo ×${this.combo}`);
+    }
+    return { ok: true, pay, item: c.item, name: c.name, combo: this.combo };
   }
 
   buyUpgrade(id) {

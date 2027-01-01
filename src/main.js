@@ -287,6 +287,13 @@ function frame(now) {
       $('end').classList.remove('hidden');
       $('endsummary').innerHTML = `Malam ${sim.day} tamat<br>Pendapatan: <b>${money(sim.earnedTonight)}</b><br>Pelanggan dilayan: <b>${sim.ordersDone}</b><br>Pelanggan beredar: <b>${sim.lostTonight}</b><br>Wang semasa: <b>${money(sim.money)}</b>`;
     }
+
+    // HUD: kombo
+    const cb = $('combotxt');
+    if (cb) {
+      if (sim.combo >= 2 && sim.time - sim.lastServe < 8) { cb.textContent = `Kombo ×${sim.combo}`; cb.classList.add('show'); }
+      else cb.classList.remove('show');
+    }
   }
 
   draw(ctx, sim, view, W, H, time);
