@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Gerai Kota — Pasar Malam Tycoon</title>
+<meta name="description" content="Simulator pasar malam Malaysia: jual apam balik, air balang, kuih dan satay. Pelanggan beratur, masak, kira duit, upgrade gerai. Percuma, main terus di telefon.">
+<meta name="theme-color" content="#0a0d14">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon/ikon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="top">
+    <div class="card">
+      <div class="row"><span id="daytxt">Hari 1</span><span id="clocktxt">18:00</span></div>
+      <div class="money" id="moneytxt">RM0.00</div>
+      <div class="row small"><span id="lvltxt">Lv 1</span><span id="xptxt">0/100</span></div>
+      <div class="bar"><i id="xpbar" class="fill xp"></i></div>
+      <div class="row small"><span>Reputasi</span><span id="reptxt">100</span></div>
+      <div class="bar"><i id="repbar" class="fill rep"></i></div>
+    </div>
+    <div class="card" id="queuecard">
+      <div class="qtitle">Barisan <b id="qcount">0</b></div>
+      <div id="qlist"></div>
+    </div>
+  </div>
+
+  <div id="cookwrap"><div id="cookbar"><i id="cookfill"></i></div><div id="cooktxt"></div></div>
+
+  <div id="bottom">
+    <div id="hint">WASD jalan · 1-4 masak · U upgrade</div>
+    <div id="items"></div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<div id="panel" class="hidden">
+  <h2>Naik Taraf Gerai</h2>
+  <div id="uplist"></div>
+  <button id="panelclose">Tutup</button>
+</div>
+
+<div id="touch">
+  <div class="pad">
+    <button class="btn up" data-mv="up">▲</button>
+    <button class="btn left" data-mv="left">◀</button>
+    <button class="btn down" data-mv="down">▼</button>
+    <button class="btn right" data-mv="right">▶</button>
+  </div>
+  <div class="acts" id="touchitems"></div>
+</div>
+
+<div id="menu" class="show">
+  <div class="card">
+    <div class="logo">GERAI<span>KOTA</span></div>
+    <p class="sub">Pasar Malam Tycoon — Malaysia</p>
+    <ul class="feat">
+      <li>Jual apam balik, air balang, kuih &amp; satay</li>
+      <li>Pelanggan beratur — layan sebelum mereka beredar</li>
+      <li>Naik taraf dapur, ruang &amp; papan tanda</li>
+      <li>Malam makin sibuk, harga makin tinggi</li>
+      <li>Main di telefon atau PC — percuma</li>
+    </ul>
+    <button id="btnStart">MULA</button>
+    <div class="keys">
+      <span>WASD — jalan</span><span>1-4 — masak item</span><span>U — naik taraf</span><span>P — rehat</span>
+    </div>
+    <p class="foot">Bunyi dijana dalam browser. Tiada fail luar.</p>
+  </div>
+</div>
+
+<div id="end" class="hidden">
+  <div class="card">
+    <div class="logo" style="font-size:30px">MALAM <span>TAMAT</span></div>
+    <div id="endsummary"></div>
+    <button id="btnNext">MALAM SETERUSNYA</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
